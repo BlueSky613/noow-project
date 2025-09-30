@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Models;
+
+use App\Scopes\ZoneScope;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class TripTransaction extends Model
+{
+    use HasFactory;
+
+    protected $fillable = array('delivery_man_id', 'provider_id');
+
+    public function trip()
+    {
+        return $this->belongsTo(Trip::class);
+    }
+
+    public function delivery_man()
+    {
+        return $this->belongsTo(DeliveryMan::class, 'delivery_man_id');
+    }
+
+    public function provider()
+    {
+        return $this->belongsTo(Store::class, 'provider_id', 'vendor_id');
+    }
+
+    public function scopeModule($query, $module_id)
+    {
+        return $query->where('module_id', $module_id);
+    }
+
+    public function scopeNotRefunded($query)
+    {
+        return $query->where(function($query){
+            $query->whereNotIn('status', ['refunded_with_delivery_charge', 'refunded_without_delivery_charge'])->orWhereNull('status');
+        });
+    }
+    
+    public function scopeRefunded($query)
+    {
+        return $query->where(function($query){
+            $query->whereIn('status', ['refunded_with_delivery_charge', 'refunded_without_delivery_charge']);
+        });
+    }
+    
+    protected static function booted()
+    {
+        static::addGlobalScope(new ZoneScope);
+    }
+}

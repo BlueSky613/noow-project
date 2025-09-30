@@ -1,0 +1,1 @@
+SELECT * FROM business_settings WHERE `key` LIKE '%multibanco%';
